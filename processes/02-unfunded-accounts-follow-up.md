@@ -38,7 +38,7 @@ Identify open accounts that remain unfunded and send a funding reminder email to
 8. It maps each account’s advisor code to an advisor email address by joining advisors to contacts.
 9. It merges candidate accounts to the selected contact record. For the explicitly requested joint account `U28420921` only, when that contact has no valid email, it resolves the second holder's stored application external/entity ID to exactly one linked contact with a valid email. A trusted or unrelated linked contact cannot become the fallback. A valid selected email is preserved. No unrelated contact/address or advisor email substitutes for a holder; ambiguous alternatives remain skipped. One reminder is attempted per account.
 10. It skips records whose client email is missing or blank.
-11. It excludes the following opt-out addresses from the outreach batch, matching case-insensitively after trimming whitespace: `ramirezfumero1995@gmail.com`, `andrealeon.aluz@gmail.com`, `paulbernavidesr@gmail.com`, and `esquivelyrodriguez358@gmail.com`.
+11. It excludes the following opt-out addresses from the outreach batch, matching case-insensitively after trimming whitespace: `ramirezfumero1995@gmail.com`, `andrealeon.aluz@gmail.com`, `paulbernavidesr@gmail.com`, and `esquivelyrodriguez358@gmail.com`. Additional owner-requested opt-outs are stored as SHA-256 digests of the same trimmed, lowercase email value. On December 1, 2026, the AGM owner requested an additional recipient exclusion using this digest mechanism. An email exclusion applies wherever the address is selected, without changing account or contact linkage.
 12. For each remaining contact, it sends a funding notification email in Spanish, optionally copying the advisor.
 13. The route returns actual sent/failed/skipped/total counts and per-recipient outcomes; explicit account exclusions are removed before contact selection, while email opt-outs and missing-email recipients remain labelled skipped.
 
@@ -77,5 +77,5 @@ Identify open accounts that remain unfunded and send a funding reminder email to
 
 ## Last Reviewed
 - Status: draft
-- Date: 2026-10-20
-- Reviewer: Codex, aligned with the current code and requested account exclusions
+- Date: 2026-12-01
+- Reviewer: Codex, aligned with the current code and requested account/email exclusions
