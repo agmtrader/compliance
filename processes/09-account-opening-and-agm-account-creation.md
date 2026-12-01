@@ -64,10 +64,43 @@ In Advisor Hub > Advisor Details, the advisor can select `Copy application link`
    existing holder-ID links or independent holder-ID-resolved saved application
    evidence; missing evidence, ambiguity and conflicting populated identity stop
    reconciliation for review without creating another contact to bypass it.
+   Legacy holder evidence accepts a unique exact person external ID when the saved
+   entity ID is absent, or the historical broker format that stores the link's
+   numeric person entity ID in holder externalId. Contradictory populated entity
+   IDs and multiple possible holders remain unresolved; account/customer IDs,
+   names and email never establish the historical person mapping. Government ID
+   and birthday corroboration still applies. Candidate identity and historical
+   application reads are batched per holder rather than per candidate.
+   Different people cannot share a populated person external/entity identifier.
+   Company and person links are resolved within their own contact type, even
+   when historical applications share an external identifier.
+   Hub requests include a SHA-256 fingerprint of the captured holder identities.
+   The API checks it against the saved application inside the locked transaction
+   before contact writes; a changed snapshot returns application_changed.
+   Older callers may continue to send only account ID.
    All holders resolve or the entire contact/identity/link transaction rolls back.
    A company remains separate from its people and receives no personal birthday
    or government ID; company links keep person entity_id null. Existing links
    and document identities are reused without merging or deleting contacts.
+
+After the first confirmed account save, the account type remains fixed for that
+mounted application. Returning to Personal Information preserves the existing
+holder and user IDs; step remounts do not regenerate them. Form preparation and
+account persistence use shared typed helpers. Preparation uses one new payload
+tree, and saved metadata omits file payloads before cloning. Snapshot documents
+retain detached metadata and immutable file strings. Obsolete background attempts
+skip document work when a newer saved attempt owns it. W-8 signer updates and
+identity-field validation run only when their dependent fields change. Form
+logs retain counts/type and operation/request context rather than full applicant
+snapshots. Routine successful-step INFO events do not issue extra client-log
+requests; warnings and failures still use the structured server log path. Step
+changes return to the top of the page so mobile users see the new step and final
+confirmation. Stateless validation/logging/document helpers are outside the
+render function; React retains the mounted queue and UI state. Holder birthdays
+and identification expiry dates are parsed as local calendar dates and displayed
+without a time, so returning to Personal Information cannot shift the visible
+date into the previous day in Costa Rica.
+
 8. Documents waits for the latest reconciliation before loading linked holders, with explicit loading, failure and retry states; zero holders is an error. Each reconciliation uploads available supporting files that are not already present by checksum. It reads the saved-file inventory once per holder within that attempt and adds checksums only after confirmed uploads; retries read fresh saved-file evidence and reuse already stored files. It uploads supporting documents, captures declared document language, and preserves document metadata linked to the proper contact context. The contact-document table presents category, type, language, issued date, and expiration date, hides internal ids, displays stored `en`/`es` language codes as `English`/`Spanish`, and formats stored timestamps as localized date-only values.
 9. Document uploads store the raw file and metadata without running text extraction or OCR in the API upload flow.
 10. When the application is finalized, the Hub reads screening history for each linked contact and calls the contact-screening API only for contacts with no existing screening rows.
@@ -146,5 +179,5 @@ flowchart TD
 
 ## Last Reviewed
 - Status: draft
-- Date: 2026-10-21
+- Date: 2026-12-01
 - Reviewer: Codex application reconciliation review and local validation
