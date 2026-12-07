@@ -647,3 +647,25 @@ API connector, exception boundary and diagnostics. SHA/generation verification,
 locks and no whole-job replay remain in force. These are local implementation
 controls; deployment and ordinary production recovery/notification delivery
 require separate evidence. Tracking: agmtrader/agm-api#323.
+
+## Historical October 2026 recovery and ETF exclusion
+
+The requested recovery acceptance passed in GitHub Action
+[39843963070](https://github.com/agmtrader/agm-api/actions/runs/39843963070) on
+October 22, 2026. All four extracts and transforms succeeded, with successful
+backup. Independent downloaded-file checks confirmed current sources, preserved
+canonical IDs, row counts and checksums, and stock/ETF values matched the exact
+sources. The lock was released and staging was empty. Stock return coverage was
+99/99; ETF coverage was 60/61 with one unavailable history left blank. No recovery
+was needed in this accepted run. The success-email action passed; recipient
+delivery was not separately verified. Earlier candidate failure and read-only
+diagnosis are retained separately; this run does not establish the cause of the
+earlier IBKR session invalidation. Broader automatic-run/manual dispatch acceptance
+remains tracked in API #86. This procedure remains subject to code-owner review.
+
+## Owner-requested ETF exclusion — October 22, 2026
+
+VWRA is removed from the configured ETF source list at the owner's request.
+Subsequent extracts request 60 ETFs, and the next successful market publication
+omits VWRA from the canonical ETF resource. Historical backups are retained.
+The 60/61 coverage in the acceptance record above predates this exclusion.
