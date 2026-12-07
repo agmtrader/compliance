@@ -10,7 +10,7 @@ Populate missing IBKR account aliases for accounts that are still active and sho
 ## Systems Involved
 - `agm-api`
 - GitHub Actions
-- Internal accounts table and daily IBKR account-details snapshot
+- Internal accounts table, daily IBKR account-details snapshot and Clients report
 - IBKR API update helper used by `update_account_alias`
 
 ## Roles / Owners
@@ -19,24 +19,25 @@ Populate missing IBKR account aliases for accounts that are still active and sho
 - Executive oversight: Hernan Castro
 
 ## Inputs / Prerequisites
-- Internal accounts and the latest IBKR account-details snapshot
+- Internal accounts, the latest IBKR account-details snapshot and the Clients report
 - API auth token
 - Working IBKR alias-update connectivity
 
 ## Step-by-Step Workflow
 1. The workflow requests an authenticated AGM user token and calls `PATCH /actions/update_pending_alias`.
-2. The API loads internal accounts and the Clients ETL account-details snapshot, matching unique records by IBKR account number. No Clients CSV is read.
+2. The API loads internal accounts and the Clients ETL account-details snapshot, matching unique records by IBKR account number.
 3. A fresh detail with an omitted, blank, null or `-` alias is a candidate. Existing aliases are excluded. Missing, duplicate or stale details, invalid alias values and missing status are skipped. Rejected, Closed and Funded Pending statuses and account `U27090911` remain excluded.
-4. The title comes from account details and the master from the internal account table. Missing titles, unsupported or missing masters, duplicate internal account numbers and aliases longer than 80 characters are skipped; no default master is used.
-5. For each eligible account, generate `<Account ID> <Title>`.
-6. It calls the IBKR alias update helper to apply the alias change.
+4. If candidates remain, the API reads the Clients report once and matches each candidate by trimmed, case-normalized Account ID. A unique matching row must also have an omitted, null, blank, whitespace-only or `-` Alias. Existing Clients aliases, missing or duplicate rows and invalid non-string aliases are skipped with explicit reasons. No matching Clients row means unknown, not a blank alias. An unavailable or malformed Clients report fails the batch before any broker writes. Clients is only a secondary alias check; title and status still come from account details. No Clients read is needed when there are no candidates.
+5. The title comes from account details and the master from the internal account table. Missing titles, unsupported or missing masters, duplicate internal account numbers and aliases longer than 80 characters are skipped; no default master is used.
+6. For each eligible account, generate `<Account ID> <Title>`.
+7. It calls the IBKR alias update helper to apply the alias change.
    - The supplied master-account identifier is forwarded to IBKR.
    - The batch requires a supported stored master and uses its dedicated credentials.
    - The API logs the HTTP status and a bounded, sanitized representation of the IBKR response body before interpreting success or failure. Response structure, statuses, request IDs and error messages are retained; credentials and unknown scalar fields are redacted. No request headers or signed request body are recorded.
-7. Successful updates are collected into the response payload with old and new alias values.
-8. Failures are logged per account and returned in `failed_accounts` while the remaining accounts continue processing.
-9. After every eligible account is attempted, the API returns the complete counts and account lists with HTTP 200, including partial failures.
-10. GitHub Actions logs each returned account's sanitized IBKR response separately, followed by the summary and a warning when account errors occurred, then emails the completed run summary including skipped-reason counts. Diagnostic response bodies are not added to the email. A batch-level failure still fails the job and sends a failure notice.
+8. Successful updates are collected into the response payload with old and new alias values.
+9. Failures are logged per account and returned in `failed_accounts` while the remaining accounts continue processing.
+10. After every eligible account is attempted, the API returns the complete counts and account lists with HTTP 200, including partial failures.
+11. GitHub Actions logs each returned account's sanitized IBKR response separately, followed by the summary and a warning when account errors occurred, then emails the completed run summary including skipped-reason counts. Diagnostic response bodies are not added to the email. A batch-level failure still fails the job and sends a failure notice.
 
 ## Individual account changes
 
@@ -58,7 +59,7 @@ The Dashboard account overview can submit an individual alias through `POST /acc
 - Report loading, authentication, or route failure before the batch completes: workflow fails and sends a failure email.
 
 ## Controls / Verification Points
-- Preventive control: excluded statuses are not updated. The snapshot can omit aliases present in other sources; this automated selection can overwrite a current alias if the snapshot is incomplete or out of date. Review broker state and source coverage before enabling the changed batch.
+- Preventive control: excluded statuses are not updated. Account-details candidates require a unique Clients row that also lacks an alias; existing Clients aliases and missing, duplicate or invalid Clients evidence are skipped. Both reports can lag broker state, so this cross-check does not establish a live absence or prove persistence after submission.
 - Preventive control: alias generation uses a deterministic `Account ID + Title` pattern.
 - Detective control: per-account success and failure logs are generated.
 - Detective control: workflow completed email includes updated and failed account lists with their counts; Actions logs flag partial failures.

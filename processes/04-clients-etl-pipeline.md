@@ -215,6 +215,8 @@ The Cash consumer requests a dedicated NAV projection retaining every source row
 
 The Revenue Monthly and Yearly views use the ending-balances workbook snapshot in Drive through its latest month before the current month. Later months use the monthly statement CSVs. The entire month comes from one source to avoid double counting, including accounts present only in the workbook. Monthly displays all available history. The workbook's source ID and modified time participate in the existing in-process cache key. Current-month client fees and commissions continue to use the daily client-fees snapshot. A missing or invalid workbook fails the historical report instead of returning partial totals. The snapshot currently ends in April 2026 and requires deliberate replacement when a newer historical source is adopted.
 
+Local Dashboard change: the Economic Substance Report page allows an inclusive whole-month period and displays consolidated income (client fees, commissions and interest) using those same monthly sources. It flags months without any recognized income data and periods containing the current month; missing individual income categories are not independently verified. Deployment and authenticated report validation remain pending.
+
 ## Media read dependency recovery — October 28, 2026
 
 Google Drive media-read failures retain bounded provider status/reason diagnostics without file IDs or request URLs. The existing three-attempt read budget now covers transient upstream HTTP 408/429/500/502/503/504 as well as existing connection/quota cases. The opt-in applies only to download_file; mutation retry policies are unchanged. Exhaustion remains an explicit 503 dependency failure; no empty or partial report is substituted.
@@ -236,3 +238,49 @@ Previously broker-confirmed delinked accounts are skipped before repeat reads on
 ### Root master exclusion — November 3, 2026
 
 Owner additionally excludes the FD master account itself, I6413690. Skip its details request as root_master_account, report the count separately and retain any historical record as stale. This supersedes the earlier unresolved-root-validation gate for this account; it does not accept a parentless response as fresh or relax exact identity/parent validation for subaccounts. The other38HTTP403 accounts remain eligible with one alternate credential attempt. For the observed824-account population, expected classification is622fresh,38failed and164skipped; release and ordinary-run verification remain pending.
+
+
+### End-of-run task collection state — December 1, 2026
+The Actions/email summary ends with separate Compliance, pending and registration task-source states. Compliance remains a manually captured Portal export; successful publication does not establish a fresh broker capture. Automatic task sources report fresh, failed, retained-stale, unavailable and skipped account coverage plus task-observation counts. Missing receipt fields remain unknown. Task observations are not distinct actionable requirements. No collection or replay is triggered by formatting this summary.
+
+## Dependency recovery and final failure evidence — December 2, 2026
+
+Owner-authorized local implementation: allowlisted IBKR reads inspect typed
+transport exceptions through component wrappers and use at most three attempts
+with exponential backoff. The live account-details, pending and registration
+read calls use 10-second connect and 30-second read deadlines. An explicitly
+recognized expired Account Management access token permits one token invalidation
+and new read; other HTTP failures, validation failures, competing brokerage
+sessions and broker mutations do not gain a new retry policy. This transport
+recovery does not expand the existing brokerage-session recreation budget.
+
+Recovered reads and report publications emit warning-only recovery events, with
+provider, operation, reason and attempt count. Extract/transform outcomes retain
+these recovery records without changing successful outcomes to failures. Inner
+component handlers do not emit exception reports before read recovery finishes.
+Exhausted read recovery remains a final failure with bounded operation, reason
+and attempt diagnostics; raw credentials and provider payloads are excluded.
+
+Final report publication retries only explicit Drive quota rejections
+(userRateLimitExceeded, rateLimitExceeded or HTTP 429), for at most five attempts
+with exponential backoff and jitter. Each quota retry recreates the upload
+request/session while retaining the verified staged bytes and destination file
+identity. Success verifies destination identity, byte length and MD5; publishing
+a new staged resource also verifies its canonical name. After a transport failure
+the write is never automatically replayed: independent destination readback may
+confirm completion, otherwise the result remains uncertain and requires review.
+Ordinary permission failures remain failures. Cleanup follows verified publication.
+
+A final Market extraction error has its own exception type; Clients task and
+account-details extraction errors use separate types. For sources requiring an
+exact current-run snapshot, a failed extractor blocks its dependent transform
+without emitting a second missing-snapshot exception. Both failed step outcomes,
+the causal source diagnostic and preservation of the previous resource remain
+explicit in the overview. A missing source without an already-recorded extractor
+failure still raises a task-specific or market-specific safeguard error.
+
+The Clients and Market source overlays include the recovery helper, current Web
+API connector, exception boundary and diagnostics. SHA/generation verification,
+locks and no whole-job replay remain in force. These are local implementation
+controls; deployment and ordinary production recovery/notification delivery
+require separate evidence. Tracking: agmtrader/agm-api#323.
