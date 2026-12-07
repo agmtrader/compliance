@@ -8,7 +8,7 @@ The API resolves the internal account, stored IBKR account and supported master,
 
 ## Workflow and controls
 1. Open the account and choose the relevant holder. Review the fresh broker-sourced context and requested changes.
-2. The API accepts only supported name, birth, address and phone fields and validates changed values. Login email and other unsupported fields are outside this operation. Phone updates require an explicit country and include a mobile number.
+2. Review the changed groups and the warning that a new update replaces the account’s existing pending profile request; name or address changes may require supporting documents or tax forms. The API accepts only supported name, birth, address and phone fields and validates changed values. Login email and other unsupported fields are outside this operation. Phone updates require an explicit country and include a mobile number.
 3. On submission the service rechecks identity and eligibility and sends an account-scoped IBKR request. It inspects the nested business result, not only the HTTP status.
 4. The operator checks the receipt and independently verifies applied broker details and follow-up tasks. An accepted or pending request is not proof of completion. Check a failed or uncertain response in IBKR before resubmission; there is no automatic write retry.
 

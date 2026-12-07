@@ -1,6 +1,8 @@
 # IBKR Account Submission and Onboarding
 
 ## Business Purpose
+
+For profile corrections after broker submission, see [IBKR Account Holder Profile Maintenance](41-ibkr-account-holder-profile-maintenance.md). The account editor supports Individual/Joint holders on open accounts or pending accounts with IBKR task 9974, uses fresh broker details, and preserves submitted-versus-applied status. This does not replace the local application-holder editor used before submission.
 Move an internally prepared AGM application into the IBKR onboarding process, then monitor and remediate the resulting onboarding state through account details, registration tasks, pending tasks, documents, and related IBKR servicing actions.
 
 ## Trigger / Frequency
@@ -72,7 +74,7 @@ flowchart TD
 - Updated internal account state as IBKR identifiers and dates become populated
 
 ## Exception Paths / Failure Handling
-- Centralized API exception reports retain request/error IDs, HTTP method, route template, endpoint, status/code and exception types with stack file/line/function locations. They omit query values, client IPs, error details, exception messages and source-line text; client-facing controlled errors retain their existing message/details. This redaction covers the shared exception wrapper, not every independent integration/audit log.
+- Nested API functions propagate one ServiceError instance without reporting intermediate failures. Unexpected Python exceptions are normalized once to the generic API failure; final route/Flask or outermost direct-job boundaries handle that failure. The final exception excludes intermediate cause/context chains while retaining correlation IDs, operation/route template, status/code and frame locations without source text. Client-facing controlled errors retain their existing message/details; their final message remains in the diagnostic, while unexpected provider/cause messages are not copied into it. Query values, client IPs and error details remain excluded. This governs shared exception propagation; independent integration/audit logs retain their existing behavior.
 - Known IBKR request validation and account-access denials retain structured 400/422 or 403 responses without error-level exception logs. Dashboard carries controlled API errors across server actions as data so toast handlers retain the message, validation details, and request id in production. Pending-task failures now reach a toast instead of becoming a null success. Missing CLP documents and rejected document submissions stop before the capability request and preserve the original validation error. Unknown server/configuration failures remain reportable.
 - IBKR validation failure: the API returns HTTP 422 with structured validation messages; the application remains pending and must be corrected before retry.
 - CLP diagnostics log workflow entry, the required document-submission stage and each broker HTTP status. A failed document submission logs that no capability request was sent. Broker rejections emit warning-level allowlisted, sanitized diagnostics; raw request/response bodies, document contents and credentials are not logged by these two connector methods. Existing structured errors and centralized exception reporting remain unchanged.

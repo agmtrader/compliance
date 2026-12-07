@@ -6,6 +6,7 @@ Identify open accounts that remain unfunded and send a funding reminder email to
 ## Trigger / Frequency
 - Trigger: GitHub Actions workflow calls `POST /token` and then `GET /actions/send_unfunded_emails`.
 - Frequency: Weekly on Mondays at 14:00 UTC / 8:00 AM Costa Rica time, plus manual workflow dispatch.
+- GitHub may delay scheduled starts; retain actual run timestamps. Workflow concurrency queues overlapping scheduled/manual runs without cancelling an active send batch.
 
 ## Systems Involved
 - `agm-api`
@@ -44,7 +45,7 @@ Identify open accounts that remain unfunded and send a funding reminder email to
 
 ## Outputs / Records Created
 - Funding notification emails to qualifying clients
-- A response payload listing candidate accounts and email targets
+- A response payload listing actual recipient outcomes and reconciled counts
 - Workflow logs showing an overview (sent, failed, skipped, and total records) plus expandable per-recipient context/outcome (client, account, email, advisor, aging, notice number)
 
 ## Exception Paths / Failure Handling
@@ -60,7 +61,8 @@ Identify open accounts that remain unfunded and send a funding reminder email to
 - Preventive control: explicit account and email exclusions prevent reminders to those recipients.
 - Preventive control: clients without a nonblank email value are skipped before the send helper runs.
 - Detective control: business-day aging and notice-number calculation provide a consistent reminder cadence.
-- Detective control: workflow logs retain the API response body for post-run review.
+- Detective control: workflow summaries retain the API's recipient outcomes and counts for post-run review.
+- Detective control: API outcomes include recipient context and message/error IDs; Actions retains per-recipient results and checks that counts/status match outcomes. Existing squad notifications distinguish partial completion from complete success.
 
 ## Evidence to Retain
 - GitHub Actions run history for `send_unfunded_emails.yml`
@@ -68,12 +70,13 @@ Identify open accounts that remain unfunded and send a funding reminder email to
 - API logs showing prepared batch counts and each send attempt, success, exclusion, skip, or failure with client/account/advisor context
 - GitHub Actions summary overview showing total sent, failed, skipped, and returned records
 - Sent funding-notification emails
-- Returned candidate contact list from the route
+- Returned recipient outcomes from the route, including failure IDs and confirmed-send message IDs
 
 ## Related Code / Pages / Routes
 - Entry surfaces: `agm-api/.github/workflows/send_unfunded_emails.yml`, `agm-api/src/app/tools/private/actions.py`
 - Supporting modules: `agm-api/src/components/tools/private/actions.py`, `agm-api/src/components/tools/public/reporting.py`
-- Downstream side effects: `agm-api/src/components/tools/public/email.py`
+- Downstream side effects: `agm-api/src/components/clients/accounts.py`, `agm-api/src/utils/connectors/gmail.py`
+- Summary renderer: `agm-api/.github/scripts/unfunded_summary.py`
 
 ## Last Reviewed
 - Status: draft
