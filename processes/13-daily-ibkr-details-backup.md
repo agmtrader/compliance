@@ -39,7 +39,7 @@ Provide a backed-up dataset of IBKR account details, including account metadata,
 - Per-account refresh failure: retain prior details as stale when present, otherwise leave details absent; record the explicit failure and continue other accounts.
 - Missing or stale backup file: downstream review pages may fail to load or may produce incomplete classifications.
 - Google Drive access failure: the reporting helper cannot provide the dataset.
-- A Clients ETL `partial` result can still produce a successful GitHub workflow notification.
+- Clients ETL reports completed runs with account or stage errors as completed with errors; fatal runner or infrastructure failures fail the job. The legacy manual API may still return HTTP 200 for partial results. See process 04 for the current job controls.
 
 ## Controls / Verification Points
 - Detective control: Dashboard review workflows rely on the same backed-up source rather than ad hoc manual extraction.
