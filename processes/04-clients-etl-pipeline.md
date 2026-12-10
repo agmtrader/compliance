@@ -64,7 +64,7 @@ The Clients source overlay/allowlist includes the task refresher and accepts the
 
 Account Details skips accounts without a supported master, broker-confirmed delinked accounts, the excluded FD root, and accounts where both configured credential contexts return HTTP 403. The daily Details step still checks currently mapped accounts for restored access.
 
-Pending and Registration skip the current Details step’s confirmed delinked and dual-403 accounts before calling the task endpoint. They also skip candidates without a supported master after existing routing lookup, or when both credential contexts deny their task request. Skips are recorded in the private run overview and summarized in Actions/email. Account and task rows for skipped accounts are omitted from the new API snapshots, including any rows from earlier snapshots. Dated backups preserve historical evidence. The manual Compliance export is published independently.
+Pending and Registration skip the current Details step’s confirmed delinked and dual-403 accounts before calling the task endpoint. They also skip candidates without a supported master after existing routing lookup, or when both credential contexts deny their task request. The email shows available skipped totals. The Actions summary and the private run overview break down the reasons. Account and task rows for skipped accounts are omitted from the new API snapshots, including any rows from earlier snapshots. Dated backups preserve historical evidence. The manual Compliance export is published independently.
 
 Other request failures, including HTTP 401, still contribute failed task coverage and preserve valid prior task results as stale. Staff review the daily Actions summary for exclusions and remaining errors.
 
@@ -80,13 +80,14 @@ Tasks for Sub Accounts (`tasks_for_subaccounts.csv`) and Contact List Summary (`
 5. During backup, batch files are renamed, sorted into the resource structure, and the batch folder is cleared.
 6. During transform, configured transforms convert the extracted source data into reporting-ready resource files.
 7. After all three stages have been attempted, the runner publishes a durable overview containing raw and operational status, per-stage summary counts, step-level outcomes and warnings. Captured processing errors produce `completed_with_errors` and exit zero; a clean run produces `success`. The runner releases its owned lock. Fatal runner, overview-publication or lock-release errors still produce a failed execution.
-8. GitHub Actions retrieves that execution's overview and checks both Cloud Run terminal success and the completed operational statuses. It formats the same detailed summary for Actions and email, with a `COMPLETED WITH ERRORS` subject when processing errors occurred. The earlier `completed_with_accepted_coverage_gaps` status remains readable for compatibility.
+8. GitHub Actions retrieves that execution's overview and checks both Cloud Run terminal success and the completed operational statuses. The email uses the existing partial-success subject for captured processing errors and links to the detailed Actions summary. The earlier `completed_with_accepted_coverage_gaps` status remains readable for compatibility and is identified in the email body.
 
 ## Outputs / Records Created
 - Refreshed raw files in the batch and resources folders
 - Updated transformed client resource files, including the stable OFAC, UK, and UN sanctions resource files when their report steps complete
 - Durable ETL overview JSON in private GCS, plus the overview returned by the legacy API route when used
-- Actions summary and notification email with workflow/execution identifiers, completion time in UTC, raw/operational status, stage counts, backup sub-step counts, failure details, IBKR freshness/staleness counts and fallback warnings
+- Actions summary with workflow/execution identifiers, completion time in UTC, raw/operational status, stage counts, backup sub-step counts, failure details, IBKR freshness/staleness counts and fallback warnings
+- HTML email with a plain-text alternative showing the final outcome, available stage and coverage counts, named affected IBKR sources, and a link to the Actions run and its private overview reference
 
 ## Exception Paths / Failure Handling
 - Cloud authentication, launch, polling or overview retrieval failure: workflow fails and the summary includes available execution evidence and the workflow-log link. Unavailable counts are not reported as zero.
@@ -104,7 +105,7 @@ Tasks for Sub Accounts (`tasks_for_subaccounts.csv`) and Contact List Summary (`
 ## Controls / Verification Points
 - Preventive control: named pipeline config must exist or the route raises an error.
 - Detective control: extract reports total/successful/skipped/failed counts; transform reports total/successful/failed counts; backup reports rename/move counts and clear outcome.
-- Detective control: workflow summary and email include stage/step/file failure details and explicit `none` for empty error/warning sections. Missing evidence is labeled unknown/unavailable.
+- Detective control: the Actions summary carries stage, step and file failure details. The email shows the run outcome and available aggregate counts. Missing task-source evidence is labeled unavailable.
 - Detective control: IBKR account failures are grouped by safe reason/status category with counts; account identifiers stay in the private overview. A private GCS overview URI preserves access to complete account outcomes without expanding every failure into the email.
 - Detective control: completed-with-errors status, raw partial status, retained stale counts, manual-copy errors and Flex backup-use warnings remain visible independently of operational completion. Completion does not certify that every source refreshed or every report published successfully.
 - Current limitation: the notification summary is aggregate and does not state the status, source date, row count, or version of each compliance reference list.
