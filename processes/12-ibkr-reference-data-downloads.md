@@ -43,7 +43,7 @@ Load IBKR forms and enumeration datasets used to drive account-opening choices a
 - In-memory reference data used by Hub and Dashboard
 - Agreement form content and metadata used during account opening
 - Daily per-master preload run summary and downloadable receipt, with explicit per-form outcomes
-- Internal success or failure email with the master, available outcome counts and a link to the Actions run. The HTML email has a plain-text alternative. Failure notices flag the broker acceptance check before replay. Per-form outcomes and batch diagnostics remain in the Actions evidence.
+- Internal plain-text success or failure email with the master, available outcome counts and a link to the Actions run. Failure notices flag the broker acceptance check before replay. Per-form outcomes and batch diagnostics remain in the Actions evidence.
 
 ## Exception Paths / Failure Handling
 - Centralized API exception reports retain request/error IDs, HTTP method, route template, endpoint, status/code and the propagated failure with stack file/line/function locations. Request context omits query values, client IPs and source-line text. An explicit diagnostic allowlist retains bounded IBKR status, error code/message and request/trace ID, plus agreement batch sizes and accepted/uncertain/unsubmitted form identifiers. Credential-looking values, emails, account identifiers and long encoded data are redacted from these diagnostic fields; arbitrary provider envelopes and detail dictionaries are excluded. This rule covers the shared diagnostic formatter, not every independent integration/audit log.

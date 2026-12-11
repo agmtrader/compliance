@@ -87,7 +87,7 @@ Tasks for Sub Accounts (`tasks_for_subaccounts.csv`) and Contact List Summary (`
 - Updated transformed client resource files, including the stable OFAC, UK, and UN sanctions resource files when their report steps complete
 - Durable ETL overview JSON in private GCS, plus the overview returned by the legacy API route when used
 - Actions summary with workflow/execution identifiers, completion time in UTC, raw/operational status, stage counts, backup sub-step counts, failure details, IBKR freshness/staleness counts and fallback warnings
-- HTML email with a plain-text alternative showing the final outcome, available stage and coverage counts, named affected IBKR sources, and a link to the Actions run and its private overview reference
+- Plain-text email showing the final outcome, available stage and coverage counts, named affected IBKR sources, and a link to the Actions run and its private overview reference
 
 ## Exception Paths / Failure Handling
 - Cloud authentication, launch, polling or overview retrieval failure: workflow fails and the summary includes available execution evidence and the workflow-log link. Unavailable counts are not reported as zero.
